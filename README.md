@@ -70,7 +70,21 @@ a QT GUI range) retunes the TX NCO or the RX DDC without reloading.
 
 ## Install (Anaconda)
 
-GNU Radio comes from conda-forge. In an Anaconda Prompt:
+GNU Radio comes from conda-forge. **To use the blocks**, in an Anaconda Prompt:
+
+```
+conda create -n gnuradio -c conda-forge python=3.11 gnuradio
+conda activate gnuradio
+pip install "proteus-driver[lan] @ git+https://github.com/Tabor-Electronics/proteus-driver"
+pip install "gr-proteus @ git+https://github.com/Tabor-Electronics/gr-proteus"
+gr-proteus-install-grc
+gnuradio-companion
+```
+
+The packages aren't on PyPI yet, so a plain `pip install proteus-driver` doesn't work yet.
+Publishing there (and then on conda-forge) is planned; these commands will get shorter then.
+
+**To change the code** (or run the tests), clone the repositories side by side instead:
 
 ```
 conda create -n gnuradio -c conda-forge python=3.11 gnuradio
@@ -82,6 +96,10 @@ pip install -e gr-proteus[dev]
 gr-proteus-install-grc
 gnuradio-companion
 ```
+
+After `git pull` in a cloned repo, nothing needs reinstalling: editable installs (`-e`) run
+the code in place. The one exception is a change of version number in `pyproject.toml`: then run
+`pip install -e .` in that repo again so pip sees the new version.
 
 `gr-proteus-install-grc` copies the block files to `~/.grc_gnuradio`, where GNU Radio
 Companion looks for extra blocks. Run it again after updating this repo.
