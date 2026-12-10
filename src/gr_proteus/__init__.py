@@ -9,4 +9,4 @@ from .iq_sink import iq_sink
 from .iq_source import iq_source
 
 __all__ = ["direct_sink", "direct_source", "iq_sink", "iq_source"]
-__version__ = "0.2.0"
+__version__ = "0.3.0"

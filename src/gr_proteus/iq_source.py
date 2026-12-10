@@ -20,7 +20,7 @@ from __future__ import annotations
 import numpy as np
 import pmt
 from gnuradio import gr
-from proteus_studio.rf import IQReceiver
+from proteus_driver.rf import IQReceiver
 
 from . import connection
 

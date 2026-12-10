@@ -21,8 +21,8 @@ import time
 
 import numpy as np
 from gnuradio import gr
-from proteus_studio import rf
-from proteus_studio.modulation import IQWaveform
+from proteus_driver import rf
+from proteus_driver.modulation import IQWaveform
 
 from . import connection
 

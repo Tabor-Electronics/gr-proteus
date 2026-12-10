@@ -14,7 +14,7 @@ from __future__ import annotations
 import logging
 import threading
 
-from proteus_studio import Proteus
+from proteus_driver import Proteus
 
 log = logging.getLogger("gr_proteus")
 _LOCK = threading.Lock()

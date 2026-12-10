@@ -13,9 +13,10 @@ Use **IQ** for modulated signals around a carrier (QAM, OFDM, LTE-style work). U
 **Direct** when you want the whole bandwidth, such as a 1 GHz chirp for fine radar
 range resolution, or when you build the RF waveform yourself.
 
-All four appear in GNU Radio Companion under **Proteus**. They use the
-[Proteus Studio](https://github.com/Tabor-Electronics/proteus-studio) driver, so the
-command sequences are the ones proven on hardware there.
+All four appear in GNU Radio Companion under **Proteus**. They use
+[proteus-driver](https://github.com/Tabor-Electronics/proteus-driver)
+([docs](https://tabor-electronics.github.io/proteus-driver/)), the same driver as Proteus
+Studio, so the command sequences are the ones proven on hardware there.
 
 ## What this version does, and doesn't
 
@@ -75,7 +76,8 @@ GNU Radio comes from conda-forge. In an Anaconda Prompt:
 conda create -n gnuradio -c conda-forge python=3.11 gnuradio
 conda activate gnuradio
 cd C:\Users\<you>\PycharmProjects
-pip install -e proteus-studio[lan]
+git clone https://github.com/Tabor-Electronics/proteus-driver.git
+pip install -e proteus-driver[lan]
 pip install -e gr-proteus[dev]
 gr-proteus-install-grc
 gnuradio-companion

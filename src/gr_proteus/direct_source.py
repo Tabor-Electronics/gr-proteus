@@ -15,7 +15,7 @@ from __future__ import annotations
 import numpy as np
 import pmt
 from gnuradio import gr
-from proteus_studio.digitizer import ADC_MID, RANGES, Digitizer, ScopeSettings
+from proteus_driver.digitizer import ADC_MID, RANGES, Digitizer, ScopeSettings
 
 from . import connection
 

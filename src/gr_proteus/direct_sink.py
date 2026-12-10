@@ -4,8 +4,8 @@ Direct mode: no IQ, no interpolation, no NCO. Every sample you send is a DAC sam
 the flowgraph's sample rate *is* the DAC clock (0.1 to 9 GS/s). A 1 GHz tone is built in
 the flowgraph at, say, 9 GS/s and played as is.
 
-Sample size follows the model, as in Proteus Studio's TX: AFG: 16-bit on most Proteus
-models (including the P9484M at 9 GS/s), 8-bit on the P908x.
+Uses proteus_driver.afg.play_samples, the proven direct-mode sequence. Sample size follows
+the model: 16-bit on most Proteus models (including the P9484M at 9 GS/s), 8-bit on the P908x.
 
 Like the IQ Sink, this plays *blocks*: it collects `block_len` samples, uploads them as
 one segment and the Proteus loops it ("once"), or reloads with every block ("update").
@@ -20,8 +20,7 @@ import time
 
 import numpy as np
 from gnuradio import gr
-from proteus_studio import afg, rf
-from proteus_studio.instrument import to_dac_codes
+from proteus_driver import afg
 
 from . import connection
 
@@ -119,28 +118,7 @@ class direct_sink(gr.sync_block):
         if self.clipped:
             log.warning("Proteus Direct Sink: %d of %d samples above full scale were clipped "
                         "(keep samples within -1..+1)", self.clipped, x.size)
-        inst, ch, seg = self._inst, self.channel, self.channel
-        self.dac_bits = afg.dac_bits_for(self.samp_rate, inst)
-        codes = to_dac_codes(x, self.dac_bits)
-        data = codes.astype("<u2").tobytes() if self.dac_bits == 16 else codes.tobytes()
-
-        def wr(cmd: str) -> None:
-            inst.write(cmd)
-            afg._check(inst, cmd)
-
-        with inst.lock:                       # same sequence as Proteus Studio's TX: AFG
-            inst.write("*CLS")
-            wr(f":INST:CHAN {ch}")
-            wr(":SOUR:MODE DIR")
-            wr(":SOUR:INT NONE")              # DIR alone keeps an earlier X8 interpolation
-            rf.CHANNEL_MODE[ch] = "DIR"
-            wr(f":FREQ:RAST {self.samp_rate:.12g}")
-            wr(":INIT:CONT ON")
-            wr(f":TRAC:DEF {seg},{codes.size}")
-            wr(f":TRAC:SEL {seg}")
-            inst.t.write_binary(":TRAC:DATA 0,#", data)
-            afg._check(inst, f":TRAC:DATA ({len(data)} bytes, {self.dac_bits}-bit)")
-            wr(f":FUNC:MODE:SEGM {seg}")
-            wr(":OUTP ON")
+        info = afg.play_samples(self._inst, self.channel, x, self.samp_rate)
+        self.dac_bits = info["dac_bits"]
         self.blocks_played += 1
-        return {"channel": ch, "fs": self.samp_rate, "length": codes.size, "dac_bits": self.dac_bits}
+        return info
