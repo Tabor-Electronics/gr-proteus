@@ -1,0 +1,76 @@
+id: proteus_iq_sink
+label: Proteus IQ Sink
+category: '[Proteus]'
+flags: [python]
+
+parameters:
+-   id: address
+    label: Address
+    dtype: string
+    default: sim
+-   id: channel
+    label: TX channel
+    dtype: int
+    default: '1'
+-   id: center_freq
+    label: Centre frequency (Hz)
+    dtype: real
+    default: 1e9
+-   id: samp_rate
+    label: Sample rate (IQ)
+    dtype: real
+    default: samp_rate
+-   id: interpolation
+    label: Interpolation
+    dtype: int
+    default: '8'
+    options: ['2', '4', '8']
+    option_labels: [X2, X4, X8]
+-   id: block_len
+    label: Block length (samples)
+    dtype: int
+    default: '65536'
+-   id: mode
+    label: Mode
+    dtype: enum
+    default: '"once"'
+    options: ['"once"', '"update"']
+    option_labels: [Load once and loop, Reload every block]
+-   id: stop_output
+    label: Output off at stop
+    dtype: bool
+    default: 'True'
+    hide: part
+
+inputs:
+-   label: in
+    domain: stream
+    dtype: complex
+
+asserts:
+- ${ interpolation in (2, 4, 8) }
+- ${ samp_rate <= 2.5e9 }
+- ${ samp_rate * interpolation <= 9e9 }
+- ${ block_len >= 64 }
+
+templates:
+    imports: from gr_proteus import iq_sink
+    make: iq_sink(${address}, ${channel}, ${center_freq}, ${samp_rate}, ${interpolation}, ${block_len}, ${mode}, ${stop_output})
+    callbacks:
+    - set_center_freq(${center_freq})
+
+documentation: |-
+    Plays complex baseband out of a Tabor Proteus TX channel through the DUC (IQ mode).
+
+    Address: sim (simulator), an IP address such as 192.168.1.50, dll or dll:<slot>.
+
+    The IQ rate must be 2.5 GS/s or less; the DAC clock is IQ rate x interpolation and
+    must be 9 GS/s or less. Full scale is |I| and |Q| = 1; larger values are clipped.
+
+    The block collects Block length samples, uploads them as one segment and the Proteus
+    loops it. "Load once" keeps looping the first block; "Reload every block" uploads each
+    new block, with a jump and a short gap at every reload. Make the block a whole number
+    of periods of the signal so the loop is seamless. Lengths are rounded up to a multiple
+    of 32. Changing the centre frequency while running retunes the NCO.
+
+file_format: 1

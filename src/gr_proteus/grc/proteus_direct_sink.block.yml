@@ -1,0 +1,64 @@
+id: proteus_direct_sink
+label: Proteus Direct Sink
+category: '[Proteus]'
+flags: [python]
+
+parameters:
+-   id: address
+    label: Address
+    dtype: string
+    default: sim
+-   id: channel
+    label: TX channel
+    dtype: int
+    default: '1'
+-   id: samp_rate
+    label: Sample rate (DAC clock)
+    dtype: real
+    default: samp_rate
+-   id: block_len
+    label: Block length (samples)
+    dtype: int
+    default: '65536'
+-   id: mode
+    label: Mode
+    dtype: enum
+    default: '"once"'
+    options: ['"once"', '"update"']
+    option_labels: [Load once and loop, Reload every block]
+-   id: stop_output
+    label: Output off at stop
+    dtype: bool
+    default: 'True'
+    hide: part
+
+inputs:
+-   label: in
+    domain: stream
+    dtype: float
+
+asserts:
+- ${ 0.1e9 <= samp_rate <= 9e9 }
+- ${ block_len >= 1024 }
+
+templates:
+    imports: from gr_proteus import direct_sink
+    make: direct_sink(${address}, ${channel}, ${samp_rate}, ${block_len}, ${mode}, ${stop_output})
+
+documentation: |-
+    Plays real samples straight to a Tabor Proteus DAC (direct mode: no IQ, no
+    interpolation, no NCO). The sample rate is the DAC clock, 0.1 to 9 GS/s.
+
+    Address: sim (simulator), an IP address such as 192.168.1.50, dll or dll:<slot>.
+
+    Full scale is -1..+1; larger values are clipped. Sample size follows the model
+    (16-bit on most Proteus models, 8-bit on the P908x).
+
+    The block collects Block length samples, uploads them as one segment and the
+    Proteus loops it ("Load once"), or uploads every new block ("Reload every block").
+    Make the block a whole number of periods so the loop is seamless. Lengths are
+    rounded up to a multiple of 64.
+
+    Above 2.5 GS/s the other channel on the same DAC (1<->2, 3<->4) is unavailable.
+
+file_format: 1

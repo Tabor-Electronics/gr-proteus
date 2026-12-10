@@ -1,0 +1,56 @@
+id: proteus_direct_source
+label: Proteus Direct Source
+category: '[Proteus]'
+flags: [python]
+
+parameters:
+-   id: address
+    label: Address
+    dtype: string
+    default: sim
+-   id: channel
+    label: RX channel
+    dtype: int
+    default: '1'
+    options: ['1', '2']
+-   id: samp_rate
+    label: Sample rate (ADC)
+    dtype: real
+    default: 5.4e9
+-   id: capture_len
+    label: Capture length (samples)
+    dtype: int
+    default: '65536'
+-   id: rx_range
+    label: Input range
+    dtype: enum
+    default: '"HIGH"'
+    options: ['"HIGH"', '"MED"', '"LOW"']
+    option_labels: [High, Medium, Low]
+
+outputs:
+-   label: out
+    domain: stream
+    dtype: float
+
+asserts:
+- ${ 0 < samp_rate <= 5.4e9 }
+- ${ capture_len >= 960 }
+
+templates:
+    imports: from gr_proteus import direct_source
+    make: direct_source(${address}, ${channel}, ${samp_rate}, ${capture_len}, ${rx_range})
+
+documentation: |-
+    Samples a Tabor Proteus RX channel directly with the 12-bit ADC (no DDC) and
+    outputs real samples scaled to -1..+1. Up to 5.4 GS/s: the wide-bandwidth path.
+
+    Address: sim (simulator), an IP address such as 192.168.1.50, dll or dll:<slot>.
+
+    The digitizer runs one channel in this mode, so a Direct Source needs it to itself:
+    no other Proteus source on the same instrument.
+
+    Each capture is gap-free inside, with a gap between captures. Tags at the first
+    sample of each capture: burst_start (capture number), rx_rate (S/s).
+
+file_format: 1
