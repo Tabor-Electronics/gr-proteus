@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,7 @@ name = "gr-proteus"
 version = "0.3.0"
 description = "GNU Radio sink and source blocks for the Tabor Proteus AWT (Direct and IQ modes)"
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
 requires-python = ">=3.10"
 # GNU Radio itself comes from conda-forge (conda install -c conda-forge gnuradio),
 # and the instrument driver from proteus-driver (pip install -e ../proteus-driver[lan]).

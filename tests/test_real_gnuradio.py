@@ -27,3 +27,12 @@ def test_loopback_example_runs(mode):
                        capture_output=True, text=True, timeout=120, check=False)
     assert r.returncode == 0, r.stderr
     assert "peak at" in r.stdout
+
+
+@pytest.mark.skipif(not _has_gnuradio(), reason="GNU Radio not installed")
+def test_iq_updown_example_runs():
+    r = subprocess.run([sys.executable, str(ROOT / "examples" / "iq_updown_test.py"),
+                        "--address", "sim", "--only", "tone_pos,two_tone,rx_retune"],
+                       capture_output=True, text=True, timeout=300, check=False)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "3 of 3 cases passed" in r.stdout

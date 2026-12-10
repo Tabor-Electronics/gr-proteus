@@ -119,6 +119,46 @@ Each prints where the peak lands in the captured spectrum.
 In GNU Radio Companion: *Signal Source* → *Proteus IQ Sink* (complex) or *Proteus Direct
 Sink* (float), and the matching Source → *QT GUI Frequency Sink*.
 
+### IQ up/down-conversion test
+
+`examples/iq_updown_test.py` checks the whole IQ chain, TX1 (DUC) → cable → RX1 (DDC), with
+nine loopback cases and prints PASS/FAIL for each:
+
+| Case | What it checks |
+|---|---|
+| `tone_pos`, `tone_neg` | a tone above and below the carrier lands on the right side |
+| `tone_edge` | a tone at +45 MHz, near the edge of the 140.625 MS/s RX band |
+| `two_tone` | +10 MHz and −25 MHz, 6 dB apart: orientation, relative level, image |
+| `rx_detuned` | RX tuned 8 MHz above TX: the +5 MHz tone lands at −3 MHz |
+| `interp_x4`, `interp_x2` | the DUC at x4 (DAC 4.5 GS/s) and x2 (DAC 2.25 GS/s) |
+| `tx_retune`, `rx_retune` | moving the TX NCO / RX DDC while the flowgraph runs |
+
+A tone at baseband offset *f* comes out at *f* + (TX centre − RX centre); each case checks
+the tone is there (within 10 kHz), at the right relative level (±1.5 dB), and that its image
+at −*f* is at least 30 dB down. LO leakage and the worst spur are reported for information.
+
+```
+python examples/iq_updown_test.py                          # simulator
+python examples/iq_updown_test.py --address 192.168.1.50   # hardware: TX1 -> RX1, attenuator
+python examples/iq_updown_test.py --cf 2.2e9 --only two_tone,rx_retune --plot
+python examples/iq_updown_test.py --list
+```
+
+Exit code 0 means every case passed. `--plot` saves the spectra as a PNG (needs matplotlib).
+
+`examples/iq_updown_demo.grc` is the interactive version for GNU Radio Companion: the
+two-tone signal on TX1, RX1 shown as spectrum, waterfall and I/Q (with the capture tags),
+and sliders for the TX and RX centre frequencies. Set the address with the *Proteus address*
+parameter, or run the generated script with `-a 192.168.1.50`.
+
+`examples/iq_updown_demo_40mhz.grc` is a faster version for a 40 MHz bandwidth: a short TX
+block (8192 samples at 562.5 MS/s, x8 = 4.5 GS/s DAC) and short RX captures (12288 samples,
+about 5x less to read each time), with the RX low-pass filtered and decimated by 3 for
+display (46.875 MS/s). The RX rate itself stays at 140.625 MS/s: the DDC runs from a
+2.25 GS/s ADC clock with a fixed decimation of 16. Each capture still costs a few SCPI
+commands and a read, so below a few thousand samples shorter captures stop helping; gap-free
+updates need continuous streaming.
+
 ## Tests
 
 ```
